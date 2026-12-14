@@ -5,6 +5,8 @@ export default defineConfig({
   test: {
     globals: true,
     root: './',
-    include: ['**/*.spec.ts'],
+    include: ['test/**/*.spec.ts'],
+    // The starter has no unit tests yet.
+    passWithNoTests: true,
   },
 });

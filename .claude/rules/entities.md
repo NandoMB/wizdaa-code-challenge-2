@@ -12,5 +12,5 @@ paths:
 - Money: integer cents in an `int` (or `bigint` when it can exceed 2^31; `pg` returns `bigint` and `numeric` as strings). Never `float`.
 - Time: `timestamptz`. `@CreateDateColumn({ type: 'timestamptz' })`, `@UpdateDateColumn({ type: 'timestamptz' })`.
 - Enums: `@Column({ type: 'enum', enum: Status, default: Status.Pending })` with a TS `enum` or a const object.
-- Put invariants in the database when it can hold them: `unique: true` or `@Unique([...])`, `@Check('"balance_cents" >= 0')`, `@Index([...])` on columns you filter or sort by, `onDelete` on relations. The exception filter turns violations into 409/422.
+- Put invariants in the database when it can hold them: `unique: true` or `@Unique([...])`, `@Check('"balance_cents" >= 0')`, `@Index([...])` on columns you filter or sort by, `onDelete` on relations. The service translates violations into 409/422 (see Errors in `AGENTS.md`).
 - Optimistic locking when concurrent edits of the same row matter: `@VersionColumn() version: number`.

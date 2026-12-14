@@ -25,8 +25,6 @@ npm run test:e2e    # e2e against the real database
 
 - Config from `.env`, TypeORM on PostgreSQL with `autoLoadEntities` (`synchronize` on for this throwaway database)
 - Zod 4 validation through Nest's `StandardSchemaValidationPipe`; Swagger reads the same schemas
-- `TypeOrmExceptionFilter`: constraint violations become 409/422/400, `findOneByOrFail` misses become 404
-- Pagination helpers (`src/common/schemas/pagination.schema.ts`)
 - e2e helpers (`test/utils/test-app.ts`): `createTestApp()`, `truncate()`
 
 ## AI workflow (Claude Code)

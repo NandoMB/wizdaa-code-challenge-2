@@ -11,16 +11,16 @@ Starter API for a live coding interview. Stack: NestJS 12 (ESM) on Express, Type
 
 ## Layout
 
-- `src/<feature>/` holds `<feature>.module.ts`, `.controller.ts`, `.service.ts`, `.entity.ts`, `.schemas.ts` (Zod), specs next to the code.
-- `src/common/` holds shared pieces: `TypeOrmExceptionFilter` (Postgres errors to HTTP), `pagination.schema.ts` (`paginationQuerySchema`, `toPage`).
-- `test/` holds e2e tests (supertest against the real database).
+- `src/<feature>/` holds `<feature>.module.ts`, `.controller.ts`, `.service.ts`, `.entity.ts`, `.schemas.ts` (Zod). Production code only: no tests, mocks or fixtures in `src/`.
+- No `src/common/` folder: code lives in the feature that uses it.
+- `test/` holds every test: e2e (`test/*.e2e-spec.ts`, supertest against the real database) and unit (`*.spec.ts`, mirroring the `src/` path, e.g. `test/<feature>/`).
 - `docs/` holds the problem (`initial-prompt.md`), the PRD and the tasks.
 
 ## Conventions that apply everywhere
 
 - **ESM**: relative imports end in `.js`. Tests use Vitest: `vi.fn()`, not `jest.fn()`.
 - **Validation**: Zod schemas attached to params, `@Body({ schema })`, `@Query({ schema })`, `@Param('id', { schema: z.uuid() })`. The global `StandardSchemaValidationPipe` validates and returns the parsed value. Types come from `z.infer`. No class-validator.
-- **Errors**: Nest exceptions (`NotFoundException`, `ConflictException`, `UnprocessableEntityException`). Postgres constraint violations and `findOneByOrFail` misses are mapped by `TypeOrmExceptionFilter`; let the database enforce invariants it can enforce.
+- **Errors**: Nest exceptions (`NotFoundException`, `ConflictException`, `UnprocessableEntityException`). Let the database enforce invariants it can enforce. Nothing maps database errors globally, so an unhandled one is a 500: in the service, catch `QueryFailedError` and translate the expected `driverError.code` (`23505` unique and `23P01` exclusion to 409, `23514` check to 422), and rethrow the rest. Use `findOneBy` plus `NotFoundException`, not `findOneByOrFail`.
 - **Business logic lives in services.** Controllers only map HTTP to service calls.
 - More specific rules load from `.claude/rules/` when the matching files are touched.
 
